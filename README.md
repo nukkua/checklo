@@ -1,39 +1,39 @@
 # Checklo
 
-Aplicación web para que parejas gestionen tareas diarias compartidas, registren su cumplimiento y pagos en bolivianos (Bs), y vean los cambios sincronizados en tiempo real.
+A web app for couples to manage shared daily checklists, track task completions and payments in Bolivianos (Bs), and sync updates in real time.
 
-## Funcionalidades
+## Features
 
-- **Autenticación con sesión por cookies**: registro (`/signup`), inicio y cierre de sesión (`/login`), verificación de sesión (`/auth/me`) y protección de rutas mediante `router.beforeEach`.
-- **Espacio de pareja e invitaciones**: creación de espacio compartido, envío de invitaciones por correo con enlace/token (`?invite=<token>`), unión con token, vista de miembros y eliminación del espacio.
-- **Calendario mensual de tareas diarias**: navegación por mes y día, creación de tareas con título, descripción opcional, precio en `Bs` y límite de cumplimiento, además de marcado de tareas completadas y pagadas (editable solo por quien creó la tarea).
-- **Sincronización en tiempo real (SSE)**: conexión `EventSource` a `/events` con reconexión automática ante eventos `task.*` (`created`, `updated`, `deleted`, `done`, `undone`, `paid`, `unpaid`).
-- **Perfil de usuario**: resumen de cuenta, rol dentro de la pareja, fecha de creación y cierre de sesión.
+- **Cookie-based authentication**: sign up (`/signup`), login and logout (`/login`), session check (`/auth/me`), and route guards via `router.beforeEach`.
+- **Couple workspace and invites**: create a shared workspace, invite a partner by email with a shareable link/token (`?invite=<token>`), join with a token, view members, and delete the workspace.
+- **Monthly daily-task calendar**: browse by month and day, create daily tasks with a title, optional description, price in `Bs`, and completion limit, and mark tasks as done or paid (editable only by the task creator).
+- **Real-time updates via SSE**: `EventSource` connection to `/events` with automatic reconnect listening for `task.*` events (`created`, `updated`, `deleted`, `done`, `undone`, `paid`, `unpaid`).
+- **User profile**: account summary, role in the couple workspace, creation date, and sign out.
 
-## Stack
+## Tech Stack
 
 - **Vue 3** + **TypeScript** + **Vite 8**
-- **Vue Router 5** con rutas generadas por archivo (`vue-router/vite`, `src/pages/`)
-- **Pinia** para manejo de estado (`auth`, `couple`, `tasks`, `user`)
+- **Vue Router 5** with file-based routing (`vue-router/vite`, `src/pages/`)
+- **Pinia** for state management (`auth`, `couple`, `tasks`, `user`)
 - **Tailwind CSS v4** (`@tailwindcss/vite`) + **Lucide Vue** (`@lucide/vue`)
-- **Oxlint**, **ESLint**, **Oxfmt** y **vue-tsc**
+- **Oxlint**, **ESLint**, **Oxfmt**, and **vue-tsc**
 
-## Requisitos
+## Requirements
 
-- Node.js `^20.19.0` o `>=22.12.0`
+- Node.js `^20.19.0` or `>=22.12.0`
 - [pnpm](https://pnpm.io/)
 
-## Variables de entorno
+## Environment Variables
 
-El archivo `.env` define la URL del backend:
+`.env` sets the backend base URL:
 
 ```env
 VITE_API_URL=https://checkco.onrender.com
 ```
 
-Variables opcionales para sobreescribir rutas del API:
+Optional overrides for API paths:
 
-| Variable | Valor por defecto |
+| Variable | Default |
 | --- | --- |
 | `VITE_AUTH_ME_PATH` | `/auth/me` |
 | `VITE_COUPLE_PATH` | `/couples/me` |
@@ -41,49 +41,49 @@ Variables opcionales para sobreescribir rutas del API:
 | `VITE_COUPLE_INVITE_PATH` | `/couples/invite` |
 | `VITE_COUPLE_JOIN_PATH` | `/couples/join` |
 
-## Desarrollo
+## Development
 
-Instalar dependencias:
+Install dependencies:
 
 ```sh
 pnpm install
 ```
 
-Iniciar el servidor de desarrollo:
+Start the dev server:
 
 ```sh
 pnpm dev
 ```
 
-Compilar para producción (ejecuta `type-check` y `vite build` en paralelo):
+Type-check and build for production (runs `type-check` and `vite build` in parallel):
 
 ```sh
 pnpm build
 ```
 
-Previsualizar el build de producción:
+Preview the production build:
 
 ```sh
 pnpm preview
 ```
 
-Otros scripts disponibles:
+Other scripts:
 
 ```sh
-pnpm type-check  # Verificación de tipos con vue-tsc
-pnpm lint        # Oxlint + ESLint (--fix)
-pnpm format      # Formateo de src/ con oxfmt
+pnpm type-check  # Run vue-tsc type checking
+pnpm lint        # Run oxlint + eslint (--fix)
+pnpm format      # Format src/ with oxfmt
 ```
 
-## Estructura
+## Project Structure
 
 ```text
 src/
 ├── pages/
-│   ├── (auth)/          # login.vue y signup.vue
-│   ├── (home).vue       # Layout autenticado con barra de navegación
-│   └── (home)/          # index.vue (pareja), calendar.vue y me.vue
-├── router/routes.ts     # Router con guard de sesión y soporte de ?invite=
-├── stores/              # Pinia stores: auth, couple, tasks y user
-└── styles/base.css      # Tema de Tailwind v4 y utilidades de botones
+│   ├── (auth)/          # login.vue and signup.vue
+│   ├── (home).vue       # Authenticated layout with navigation bar
+│   └── (home)/          # index.vue (couple setup), calendar.vue, and me.vue
+├── router/routes.ts     # Router with auth guard and ?invite= handling
+├── stores/              # Pinia stores: auth, couple, tasks, and user
+└── styles/base.css      # Tailwind v4 theme tokens and button utilities
 ```
