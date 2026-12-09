@@ -2,6 +2,10 @@
 
 A web app for couples to manage shared daily checklists, track task completions and payments in Bolivianos (Bs), and sync updates in real time.
 
+## Demo
+
+[![Checklo demo preview — click to watch the full video](doc/demo.gif)](doc/demo.mp4)
+
 ## Features
 
 - **Cookie-based authentication**: sign up (`/signup`), login and logout (`/login`), session check (`/auth/me`), and route guards via `router.beforeEach`.
@@ -18,42 +22,42 @@ A web app for couples to manage shared daily checklists, track task completions 
 - **Tailwind CSS v4** (`@tailwindcss/vite`) + **Lucide Vue** (`@lucide/vue`)
 - **Oxlint**, **ESLint**, **Oxfmt**, and **vue-tsc**
 
-## Requirements
+## Local development
 
 - Node.js `^20.19.0` or `>=22.12.0`
 - [pnpm](https://pnpm.io/)
+- Docker and Go 1.26.3 for the [Checkco API](https://github.com/nukkua/checkco)
 
-## Environment Variables
+The hosted Checkco API at `https://checkco.onrender.com` is currently unreachable. Run Checkco with local PostgreSQL to develop without hosted Supabase.
 
-`.env` sets the backend base URL:
-
-```env
-VITE_API_URL=https://checkco.onrender.com
-```
-
-Optional overrides for API paths:
-
-| Variable | Default |
-| --- | --- |
-| `VITE_AUTH_ME_PATH` | `/auth/me` |
-| `VITE_COUPLE_PATH` | `/couples/me` |
-| `VITE_CREATE_COUPLE_PATH` | `/couples` |
-| `VITE_COUPLE_INVITE_PATH` | `/couples/invite` |
-| `VITE_COUPLE_JOIN_PATH` | `/couples/join` |
-
-## Development
-
-Install dependencies:
+Start PostgreSQL:
 
 ```sh
-pnpm install
+docker run -d --name checklo-postgres -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=checkco -e POSTGRES_PASSWORD=checkco_local \
+  -e POSTGRES_DB=checkco postgres:16-alpine
 ```
 
-Start the dev server:
+Once `docker exec checklo-postgres pg_isready -h 127.0.0.1 -U checkco -d checkco` reports that PostgreSQL is accepting connections, clone Checkco next to Checklo and start its API:
 
 ```sh
-pnpm dev
+git clone https://github.com/nukkua/checkco.git
+cd checkco
+export DATABASE_URL='postgres://checkco:checkco_local@127.0.0.1:5432/checkco?sslmode=disable'
+make migrate-up
+HTTP_ADDR=127.0.0.1:8080 CORS_ALLOWED_ORIGINS=http://localhost:5173 make run
 ```
+
+In a separate terminal, from the Checklo directory:
+
+```sh
+pnpm install --frozen-lockfile
+VITE_API_URL=http://localhost:8080 pnpm dev --host localhost --port 5173 --strictPort
+```
+
+Open [http://localhost:5173](http://localhost:5173) and sign up. Use `localhost` for both browser URLs so the session cookie works across the frontend and API ports.
+
+### Other development commands
 
 Type-check and build for production (runs `type-check` and `vite build` in parallel):
 
@@ -74,6 +78,16 @@ pnpm type-check  # Run vue-tsc type checking
 pnpm lint        # Run oxlint + eslint (--fix)
 pnpm format      # Format src/ with oxfmt
 ```
+
+### Optional API path overrides
+
+| Variable | Default |
+| --- | --- |
+| `VITE_AUTH_ME_PATH` | `/auth/me` |
+| `VITE_COUPLE_PATH` | `/couples/me` |
+| `VITE_CREATE_COUPLE_PATH` | `/couples` |
+| `VITE_COUPLE_INVITE_PATH` | `/couples/invite` |
+| `VITE_COUPLE_JOIN_PATH` | `/couples/join` |
 
 ## Project Structure
 
